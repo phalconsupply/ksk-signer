@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "KSK Signer - Ký số phiếu khám sức khỏe",
+  "version": "0.1.10",
+  "description": "Ký số phiếu khám sức khỏe 2 bước (Bác sĩ, Cơ sở/Trường học) trên CSDL KSK bằng USB Token.",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "Mở bảng ký số KSK",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "permissions": ["sidePanel", "storage", "nativeMessaging"],
+  "host_permissions": ["https://admin.csdlksk.vn/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://admin.csdlksk.vn/*"],
+      "js": ["page-bridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://admin.csdlksk.vn/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

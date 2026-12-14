@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KSK Signer</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Ký số phiếu khám sức khỏe</h1>
+      <span class="version">v0.1.10</span>
+    </header>
+
+    <section id="connection">
+      <h2>Kết nối</h2>
+      <div class="status-row"><span class="dot" id="portal-dot"></span><span>Trang CSDL KSK:</span> <strong id="portal-status">Đang kiểm tra...</strong></div>
+      <div class="status-row"><span class="dot" id="host-dot"></span><span>Phần mềm ký (Host):</span> <strong id="host-status">Đang kiểm tra...</strong></div>
+      <div class="actions">
+        <button id="btn-recheck" type="button">Kiểm tra lại</button>
+        <button id="btn-diagnose" type="button" class="secondary">Chẩn đoán trang</button>
+      </div>
+      <pre id="diagnose-output" hidden></pre>
+    </section>
+
+    <section id="certificate">
+      <h2>Chứng thư số</h2>
+      <div class="row">
+        <select id="cert-select" aria-label="Chứng thư số"></select>
+        <button id="btn-certs" type="button" class="secondary" title="Đọc lại danh sách chứng thư">↻</button>
+      </div>
+      <div id="cert-detail" class="muted"></div>
+      <label class="field">
+        <span>PIN (không bắt buộc)</span>
+        <input id="pin" type="password" autocomplete="off" placeholder="Để trống: phần mềm token sẽ tự hỏi PIN" />
+      </label>
+    </section>
+
+    <section id="signing">
+      <h2>Lượt ký</h2>
+      <div class="segmented" role="radiogroup">
+        <label><input type="radio" name="round" value="1" checked /> Lần 1: Bác sĩ kết luận</label>
+        <label><input type="radio" name="round" value="2" /> Lần 2: Cơ sở</label>
+      </div>
+      <div id="round1-options">
+        <label class="check"><input type="checkbox" id="require-doctor-match" checked /> Bỏ qua phiếu ghi CCCD bác sĩ khác CCCD trên chứng thư (phiếu không ghi CCCD vẫn ký, có cảnh báo)</label>
+      </div>
+      <div id="round2-options" hidden>
+        <label class="field">
+          <span>Ký với tư cách</span>
+          <select id="org-for">
+            <option value="clinic">Cơ sở khám bệnh, chữa bệnh</option>
+            <option value="school">Cơ sở giáo dục (trường học)</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Cách ký</span>
+        <select id="sign-mode">
+          <option value="server">Qua máy chủ cổng, như nút ký USB Token của cổng (khuyên dùng)</option>
+          <option value="local">Tự ký tại máy (thử nghiệm: máy chủ hiện không nhận)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="auto-mode" checked /> <span><strong>Tự động</strong>: mỗi lượt lấy 10 phiếu, ký xong tự lấy tiếp đến khi hết. Tốc độ tự điều chỉnh theo máy chủ.</span></label>
+      <div class="row">
+        <label class="field grow">
+          <span>Lọc theo CCCD người khám</span>
+          <input id="filter-cccd" type="text" inputmode="numeric" placeholder="Để trống: tất cả" />
+        </label>
+        <label class="field">
+          <span id="limit-label">Số phiếu tải</span>
+          <input id="limit" type="number" min="0" max="100000" />
+        </label>
+        <label class="field" title="Máy chủ ký của cổng có giới hạn lượt ký. Đặt bằng số phiếu máy chủ cho ký trong 1 giờ (xem nhật ký sau lần bị chặn) để ký đều, không bị chặn. Để trống: không giới hạn.">
+          <span>Tối đa phiếu/giờ</span>
+          <input id="rate-limit" type="number" min="0" max="10000" placeholder="Không" />
+        </label>
+      </div>
+      <div class="actions">
+        <button id="btn-auto" type="button" class="primary">Bắt đầu ký tự động</button>
+        <button id="btn-load" type="button">Tải danh sách phiếu</button>
+      </div>
+    </section>
+
+    <section id="records" hidden>
+      <div class="records-head">
+        <label class="check"><input type="checkbox" id="select-all" checked /> <span id="records-count"></span></label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th></th><th>Họ tên</th><th>CCCD</th><th>Ngày khám</th></tr>
+          </thead>
+          <tbody id="records-body"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button id="btn-sign" type="button" class="primary">Ký các phiếu đã chọn</button>
+        <button id="btn-stop" type="button" class="danger" hidden>Dừng</button>
+      </div>
+      <div id="progress" class="muted"></div>
+    </section>
+
+    <section id="log-section">
+      <div class="records-head">
+        <h2>Nhật ký</h2>
+        <label class="check inline"><input type="checkbox" id="show-detail" /> Chi tiết</label>
+      </div>
+      <div class="actions">
+        <button id="btn-export" type="button" class="secondary">Xuất kết quả (CSV)</button>
+        <button id="btn-export-trace" type="button" class="secondary">Xuất nhật ký chi tiết</button>
+      </div>
+      <ol id="log"></ol>
+    </section>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

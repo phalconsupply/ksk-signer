@@ -1,0 +1,13 @@
+node_modules/
+dist/
+keys/extension-key.pem
+native/bin/
+native/build/
+native/obj/
+*.crx
+.selftest/
+release/
+
+# Nhật ký/chẩn đoán xuất từ máy thật: có mã phiếu, tên, mã cơ sở
+tests/*.txt
+*.log
